@@ -1,0 +1,105 @@
+/* =====================================================================
+   Pasaje · Tokens de diseño
+   Paleta "tierra mexicana" en tonos neutros: materiales y oficios, no bandera.
+     cantera  – piedra de los centros históricos (fondos)
+     amate    – papel de corteza (superficies secundarias)
+     obsidiana– texto y tinta
+     barro    – barro bruñido de Oaxaca (acción principal)
+     ocre     – cempasúchil apagado (acentos, avisos)
+     añil     – azul talavera desaturado (información, enlaces)
+     maguey   – verde agave grisáceo (éxito)
+     grana    – rojo cochinilla (error)
+   ===================================================================== */
+
+:root {
+  --cantera: #f4eee4;
+  --superficie: #fbf8f3;
+  --amate: #ede4d6;
+  --linea: #dccfbd;
+  --linea-suave: #e9dfd0;
+  --tinta: #2a211b;
+  --tinta-2: #5f5246;
+  --tinta-3: #8a7b6c;
+
+  --barro: #a4512f;
+  --barro-hover: #8a4126;
+  --barro-suave: #f1dfd3;
+  --sobre-barro: #fff8f2;
+
+  --ocre: #8f6a1f;
+  --ocre-suave: #f3e6c8;
+  --anil: #3b5568;
+  --anil-suave: #dde5ea;
+  --maguey: #4f5f3d;
+  --maguey-suave: #e1e6d6;
+  --grana: #9c3d3a;
+  --grana-suave: #f2dad7;
+
+  --tejido: rgb(164 81 47 / 0.07);
+
+  --fuente-titulo: "Alegreya", Georgia, serif;
+  --fuente-texto: "Work Sans", system-ui, sans-serif;
+
+  --radio: 10px;
+  --radio-chico: 6px;
+  --sombra: 0 1px 0 rgb(42 33 27 / 0.04), 0 8px 24px -12px rgb(42 33 27 / 0.18);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --cantera: #1a1613;
+    --superficie: #231e1a;
+    --amate: #2d2621;
+    --linea: #3e352e;
+    --linea-suave: #332b25;
+    --tinta: #efe6da;
+    --tinta-2: #c4b5a4;
+    --tinta-3: #988a7b;
+
+    --barro: #d07a55;
+    --barro-hover: #e08d69;
+    --barro-suave: #3d2a20;
+    --sobre-barro: #1a1613;
+
+    --ocre: #d9ae55;
+    --ocre-suave: #3a3020;
+    --anil: #8aa6ba;
+    --anil-suave: #243039;
+    --maguey: #9aae84;
+    --maguey-suave: #2a3123;
+    --grana: #d07670;
+    --grana-suave: #3d2422;
+
+    --tejido: rgb(208 122 85 / 0.06);
+    --sombra: 0 1px 0 rgb(0 0 0 / 0.2), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+:root[data-tema="oscuro"] {
+  --cantera: #1a1613;
+  --superficie: #231e1a;
+  --amate: #2d2621;
+  --linea: #3e352e;
+  --linea-suave: #332b25;
+  --tinta: #efe6da;
+  --tinta-2: #c4b5a4;
+  --tinta-3: #988a7b;
+  --barro: #d07a55;
+  --barro-hover: #e08d69;
+  --barro-suave: #3d2a20;
+  --sobre-barro: #1a1613;
+  --ocre: #d9ae55;
+  --ocre-suave: #3a3020;
+  --anil: #8aa6ba;
+  --anil-suave: #243039;
+  --maguey: #9aae84;
+  --maguey-suave: #2a3123;
+  --grana: #d07670;
+  --grana-suave: #3d2422;
+  --tejido: rgb(208 122 85 / 0.06);
+  --sombra: 0 1px 0 rgb(0 0 0 / 0.2), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
