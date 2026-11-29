@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Pasaje",
+    "slug": "pasaje-recaudo",
+    "scheme": "pasaje",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "mx.pasaje.app"
+    },
+    "android": {
+      "package": "mx.pasaje.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F4EEE4",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.NFC"],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "react-native-nfc-manager",
+        {
+          "nfcPermission": "Pasaje usa NFC para leer tu tarjeta de transporte y vincularla a tu cuenta."
+        }
+      ]
+    ]
+  }
+}

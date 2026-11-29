@@ -1,0 +1,17 @@
+# Configuración mínima para `supabase start` / `supabase functions deploy`.
+project_id = "pasaje-recaudo"
+
+[db]
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[functions.webhook-spei]
+# El proveedor bancario no manda JWT de Supabase; se autentica con firma HMAC.
+verify_jwt = false
+
+[functions.validador]
+# El validador se autentica con su API key propio, no con JWT.
+verify_jwt = false
