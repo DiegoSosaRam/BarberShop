@@ -64,6 +64,7 @@ Las Edge Functions usan `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SPEI_WEBHO
 | Firmware del validador | ⏳ Pendiente: depende del hardware elegido |
 | Contrato con proveedor SPEI | ⏳ Pendiente: decisión de negocio |
 
-Decisiones abiertas y riesgos: **[docs/arquitectura.md](docs/arquitectura.md)**.
+**Por qué está hecho así:** **[DECISIONES.md](DECISIONES.md)**, que incluye supuestos, alternativas descartadas, pendientes y cómo mover el proyecto a su repo.
+Arquitectura y riesgos: **[docs/arquitectura.md](docs/arquitectura.md)**.
 Errores de usuario cubiertos y cómo se prueban: **[docs/errores-de-usuario.md](docs/errores-de-usuario.md)**.
 Sistema de diseño: **[docs/diseno.md](docs/diseno.md)**.

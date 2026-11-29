@@ -19,6 +19,9 @@
 
 ## Decisiones tomadas (y por qué)
 
+> Resumen. El registro completo, con alternativas descartadas y supuestos, está en
+> [`../DECISIONES.md`](../DECISIONES.md).
+
 1. **Saldo en la nube, no en la tarjeta (account-based).** Es lo que pide el alcance
    ("administración centralizada de saldos"). Permite recargar desde el banco sin pasar
    la tarjeta por ningún lado, bloquear una tarjeta perdida conservando el saldo y
