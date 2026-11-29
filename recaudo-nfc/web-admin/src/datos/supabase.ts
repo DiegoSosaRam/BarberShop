@@ -97,10 +97,11 @@ export function crearDatosSupabase(url: string, anonKey: string): { datos: Datos
       verificar(await sb.rpc("cambiar_estado_tarjeta", { p_tarjeta_id: id, p_estado: estado }));
     },
     async emitirTarjeta(uid, codigo) {
-      verificar(await sb.rpc("emitir_tarjeta", { p_uid: uid.replace(/[^0-9a-f]/gi, ""), p_codigo: codigo }));
+      // La normalización y validación del UID la hace emitir_tarjeta() en SQL.
+      verificar(await sb.rpc("emitir_tarjeta", { p_uid: uid, p_codigo: codigo }));
     },
-    async ajustarSaldo(cuentaId, monto, nota) {
-      verificar(await sb.rpc("ajustar_saldo", { p_cuenta_id: cuentaId, p_monto_centavos: monto, p_nota: nota }));
+    async ajustarSaldo(cuentaId, monto, nota, clave) {
+      verificar(await sb.rpc("ajustar_saldo", { p_cuenta_id: cuentaId, p_monto_centavos: monto, p_nota: nota, p_clave: clave }));
     },
   };
 

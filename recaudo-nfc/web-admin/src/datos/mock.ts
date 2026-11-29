@@ -1,5 +1,6 @@
 // Datos de demostración en memoria. Se usan cuando no hay VITE_SUPABASE_URL,
 // para poder revisar el diseño y los flujos sin backend.
+import { normalizarUid } from "./entrada";
 import type {
   Datos, EstadoTarjeta, Movimiento, Pasajero, PuntoHora, Recarga, Ruta, Tarjeta, Unidad, Validador,
 } from "./tipos";
@@ -140,6 +141,8 @@ for (let i = 0; i < 80; i++) {
   });
 }
 
+const clavesAjuste = new Set<string>();
+
 const espera = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(structuredClone(v)), 120));
 
 export const datosDemo: Datos = {
@@ -175,19 +178,28 @@ export const datosDemo: Datos = {
     const t = tarjetas.find((x) => x.id === tid);
     if (t) t.estado = estado;
   },
-  async emitirTarjeta(u) {
-    const limpio = u.replace(/[^0-9a-f]/gi, "").toUpperCase();
-    if (!/^[0-9A-F]{8,20}$/.test(limpio)) throw new Error("UID inválido: 8 a 20 caracteres hexadecimales");
-    if (tarjetas.some((t) => t.uid === limpio)) throw new Error("Ese UID ya está registrado");
+  // Mismas reglas y mensajes que emitir_tarjeta() en SQL.
+  async emitirTarjeta(u, codigo) {
+    await new Promise((r) => setTimeout(r, 300));
+    const limpio = normalizarUid(u);
+    if (!/^[0-9A-F]{8,20}$/.test(limpio)) throw new Error("UID inválido: deben ser de 8 a 20 caracteres hexadecimales (0-9, A-F).");
+    if (codigo.replace(/\s/g, "").length < 6) throw new Error("El código impreso debe tener al menos 6 caracteres.");
+    if (tarjetas.some((t) => t.uid === limpio)) throw new Error(`La tarjeta ${limpio} ya está registrada.`);
     tarjetas.unshift({
       id: id(), uid: limpio, alias: null, estado: "activa", tecnologia: "desfire_ev3",
       emitida_en: new Date().toISOString(), ultimo_uso: null, titular: null, saldo_centavos: null,
     });
   },
-  async ajustarSaldo(cuentaId, monto, nota) {
-    if (!nota.trim()) throw new Error("Todo ajuste requiere una nota");
+  // Mismas reglas y mensajes que ajustar_saldo() en SQL.
+  async ajustarSaldo(cuentaId, monto, nota, clave) {
+    await new Promise((r) => setTimeout(r, 300));
+    if (clavesAjuste.has(clave)) return;
+    if (!monto || Math.abs(monto) > 500000) throw new Error("El monto debe ser distinto de cero y no mayor a $5,000.00 por ajuste.");
+    if (!nota.trim()) throw new Error("Todo ajuste requiere un motivo.");
     const p = pasajeros.find((x) => x.cuenta_id === cuentaId);
     if (!p) throw new Error("Cuenta no encontrada");
+    if (monto < 0 && p.saldo_centavos + monto < 0) throw new Error("El ajuste dejaría el saldo en negativo.");
+    clavesAjuste.add(clave);
     p.saldo_centavos += monto;
     movimientos.unshift({
       id: ++movId + 100000, tipo: "ajuste", monto_centavos: monto, saldo_resultante: p.saldo_centavos,

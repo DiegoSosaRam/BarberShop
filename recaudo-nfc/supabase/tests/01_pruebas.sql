@@ -20,10 +20,8 @@ set role authenticated;
 set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
 
 do $$ begin
-  begin
-    perform vincular_tarjeta('04A23B1C5D6E80', '000000');
-    assert false, 'código incorrecto debió fallar';
-  exception when sqlstate 'P0001' then null; end;
+  assert vincular_tarjeta('04A23B1C5D6E80', '000000')->>'resultado' = 'codigo_invalido',
+    'código incorrecto debió rechazarse';
   perform vincular_tarjeta('04a23b1c5d6e80', '5D6E80', 'Mi tarjeta');
   assert (select count(*) from tarjetas) = 1, 'Ana solo ve su tarjeta';
   raise notice 'OK  vinculación con código impreso (UID en minúsculas normalizado)';
@@ -74,14 +72,14 @@ declare
   r jsonb;
   v_val uuid := '33333333-0000-0000-0000-000000000001';
 begin
-  r := cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-1');
+  r := cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-1', now() - interval '50 minutes');
   assert r->>'resultado' = 'aprobado' and (r->>'saldo_centavos')::int = 3900, r::text;
-  r := cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-1');
+  r := cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-1', now() - interval '50 minutes');
   assert (r->>'duplicado')::boolean and (r->>'saldo_centavos')::int = 3900, r::text;
-  perform cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-2');
-  perform cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-3');
-  perform cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-4'); -- quedan 600
-  r := cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-4b');  -- 600 < 1100
+  perform cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-2', now() - interval '40 minutes');
+  perform cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-3', now() - interval '30 minutes');
+  perform cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-4', now() - interval '20 minutes'); -- quedan 600
+  r := cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-4b', now() - interval '10 minutes');  -- 600 < 1100
   assert r->>'resultado' = 'saldo_insuficiente', r::text;
   r := cobrar_pasaje('04A23B1C5D6E80', v_val, 'tap-5-offline', now() - interval '1 hour', true);
   assert r->>'resultado' = 'aprobado' and (r->>'saldo_centavos')::int = -500, r::text;

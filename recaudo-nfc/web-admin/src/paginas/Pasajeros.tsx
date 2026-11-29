@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useCarga, useDatos } from "../datos";
 import { etiquetaTarifa, pesos } from "../datos/formato";
+import { pesosACentavos, sinAcentos } from "../datos/entrada";
 import type { Pasajero } from "../datos/tipos";
 import { Cargando } from "../componentes/Layout";
 import { Modal } from "../componentes/Modal";
@@ -13,7 +14,7 @@ export function Pasajeros() {
 
   const visibles = useMemo(() => (lista ?? []).filter((p) =>
     (tarifa === "todas" || p.tipo_tarifa === tarifa) &&
-    (!q.trim() || p.nombre.toLowerCase().includes(q.toLowerCase()) || p.referencia_spei.includes(q) || (p.clabe ?? "").includes(q)),
+    (!q.trim() || sinAcentos(p.nombre).includes(sinAcentos(q.trim())) || p.referencia_spei.includes(q.trim()) || (p.clabe ?? "").includes(q.replace(/\s/g, ""))),
   ), [lista, q, tarifa]);
 
   const deudores = (lista ?? []).filter((p) => p.saldo_centavos < 0).length;
@@ -71,33 +72,49 @@ function AjustarSaldo({ p, onCerrar, onListo }: { p: Pasajero; onCerrar: () => v
   const [monto, setMonto] = useState("");
   const [nota, setNota] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  // Una clave por apertura del formulario: doble clic o reintento = mismo ajuste.
+  const [clave] = useState(() => crypto.randomUUID());
+
+  const centavos = pesosACentavos(monto);
+  const saldoNuevo = centavos == null ? null : p.saldo_centavos + centavos;
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
-    const centavos = Math.round(Number(monto) * 100);
-    if (!Number.isFinite(centavos) || centavos === 0) return setError("Monto inválido");
+    if (enviando) return;
+    if (centavos == null || centavos === 0) return setError("Escribe un monto válido, por ejemplo 50 o -11.00");
+    if (!nota.trim()) return setError("Escribe el motivo del ajuste.");
+    setError(null);
+    setEnviando(true);
     try {
-      await d.ajustarSaldo(p.cuenta_id, centavos, nota);
+      await d.ajustarSaldo(p.cuenta_id, centavos, nota.trim(), clave);
       onListo();
     } catch (err) {
       setError((err as Error).message);
+      setEnviando(false);
     }
   }
 
   return (
     <Modal titulo={`Ajustar saldo · ${p.nombre}`} onCerrar={onCerrar}>
-      <form onSubmit={enviar}>
+      <form onSubmit={enviar} noValidate>
         <p className="sec">Saldo actual: <strong className="num">{pesos(p.saldo_centavos)}</strong></p>
         <label className="campo">Monto en pesos (negativo para descontar)
-          <input type="number" step="0.01" value={monto} onChange={(e) => setMonto(e.target.value)} required autoFocus />
+          <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="50.00 o -11.00" autoFocus />
         </label>
+        {monto.trim() && (
+          <p className="num" style={{ fontSize: 14, color: centavos == null || (saldoNuevo ?? 0) < 0 ? "var(--grana)" : "var(--tinta-2)" }}>
+            {centavos == null ? "No entiendo ese monto."
+              : <>{centavos >= 0 ? "Se sumarán" : "Se descontarán"} <strong>{pesos(Math.abs(centavos))}</strong> · saldo nuevo {pesos(saldoNuevo!)}</>}
+          </p>
+        )}
         <label className="campo">Motivo (queda en el libro de movimientos)
-          <textarea rows={3} value={nota} onChange={(e) => setNota(e.target.value)} required />
+          <textarea rows={3} value={nota} onChange={(e) => setNota(e.target.value)} />
         </label>
-        {error && <p style={{ color: "var(--grana)", fontSize: 14 }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "var(--grana)", fontSize: 14 }}>{error}</p>}
         <div className="modal-acciones">
           <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-          <button className="btn btn-primario">Registrar ajuste</button>
+          <button className="btn btn-primario" disabled={enviando}>{enviando ? "Registrando…" : "Registrar ajuste"}</button>
         </div>
       </form>
     </Modal>

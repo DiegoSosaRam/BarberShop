@@ -67,12 +67,32 @@ export async function misMovimientos(): Promise<Movimiento[]> {
   return filas.map((m) => ({ ...m, ruta: (Array.isArray(m.rutas) ? m.rutas[0] : m.rutas)?.clave ?? null }));
 }
 
-export async function vincularTarjeta(uid: string, codigo: string, alias?: string) {
-  if (!supabase) {
-    demo.tarjetas.push({ id: String(Date.now()), uid, alias: alias ?? null, estado: "activa", ultimo_uso: null });
-    return;
+export const limpiarCodigo = (c: string) => c.replace(/\s/g, "").toUpperCase();
+
+export type ResultadoVinculo =
+  | { resultado: "vinculada" }
+  | { resultado: "codigo_invalido"; intentos_restantes: number };
+
+/** Lanza Error con mensaje para el usuario en casos no recuperables (bloqueo, tarjeta ajena). */
+export async function vincularTarjeta(uid: string, codigo: string, alias?: string): Promise<ResultadoVinculo> {
+  if (!supabase) return vincularDemo(uid, limpiarCodigo(codigo), alias);
+  const r = await supabase.rpc("vincular_tarjeta", { p_uid: uid, p_codigo: limpiarCodigo(codigo), p_alias: alias ?? null });
+  if (r.error) throw new Error(r.error.message); // los mensajes de SQL ya vienen redactados para el pasajero
+  return r.data as ResultadoVinculo;
+}
+
+// Demo con las mismas reglas que vincular_tarjeta() en SQL. Código válido = últimos 6 del UID.
+let fallosDemo = 0;
+function vincularDemo(uid: string, codigo: string, alias?: string): ResultadoVinculo {
+  if (fallosDemo >= 5) throw new Error("Demasiados intentos. Espera una hora o acude a un punto de atención.");
+  if (codigo !== uid.slice(-6)) {
+    fallosDemo++;
+    return { resultado: "codigo_invalido", intentos_restantes: 5 - fallosDemo };
   }
-  ok(await supabase.rpc("vincular_tarjeta", { p_uid: uid, p_codigo: codigo.trim().toUpperCase(), p_alias: alias ?? null }));
+  if (!demo.tarjetas.some((t) => t.uid === uid)) {
+    demo.tarjetas.push({ id: String(Date.now()), uid, alias: alias?.trim() || null, estado: "activa", ultimo_uso: null });
+  }
+  return { resultado: "vinculada" };
 }
 
 export async function reportarTarjeta(id: string) {

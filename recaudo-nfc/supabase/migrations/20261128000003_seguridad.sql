@@ -68,7 +68,7 @@ grant execute on function
   tarifa_para(uuid, uuid),
   vincular_tarjeta(text, text, text),
   cambiar_estado_tarjeta(uuid, estado_tarjeta),
-  ajustar_saldo(uuid, bigint, text),
+  ajustar_saldo(uuid, bigint, text, text),
   emitir_tarjeta(text, text, tecnologia_nfc)
 to authenticated;
 

@@ -134,6 +134,7 @@ create table movimientos (
 );
 create index movimientos_cuenta_idx on movimientos (cuenta_id, ocurrido_en desc);
 create index movimientos_fecha_idx  on movimientos (ocurrido_en desc);
+create index movimientos_tarjeta_idx on movimientos (tarjeta_id, ocurrido_en desc);  -- detección de doble tap
 
 -- El libro mayor no se edita ni se borra: los errores se corrigen con 'reverso' o 'ajuste'.
 create function bloquear_cambios_movimientos() returns trigger

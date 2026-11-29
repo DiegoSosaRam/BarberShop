@@ -101,5 +101,6 @@ export interface Datos {
   validadores(): Promise<Validador[]>;
   cambiarEstadoTarjeta(id: string, estado: EstadoTarjeta): Promise<void>;
   emitirTarjeta(uid: string, codigo: string): Promise<void>;
-  ajustarSaldo(cuentaId: string, montoCentavos: number, nota: string): Promise<void>;
+  /** `clave` identifica el envío del formulario: reenviarlo no duplica el ajuste. */
+  ajustarSaldo(cuentaId: string, montoCentavos: number, nota: string, clave: string): Promise<void>;
 }

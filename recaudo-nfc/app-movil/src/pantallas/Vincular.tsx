@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Platform, ScrollView, TextInput, View } from "react-native";
-import { vincularTarjeta } from "../datos";
+import { limpiarCodigo, vincularTarjeta } from "../datos";
 import { leerUid } from "../nfc";
 import { useColores } from "../tema";
 import { Boton, Etiqueta, Tarjeta, Texto, Titulo } from "../ui";
@@ -12,12 +12,17 @@ export function Vincular({ onListo }: { onListo: () => void }) {
   const [alias, setAlias] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const codigoLimpio = limpiarCodigo(codigo);
 
   async function escanear() {
     setError(null);
     setOcupado(true);
     try {
-      setUid(await leerUid());
+      const leido = await leerUid();
+      if (leido) {
+        setUid(leido);
+        setCodigo("");
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -26,12 +31,15 @@ export function Vincular({ onListo }: { onListo: () => void }) {
   }
 
   async function confirmar() {
-    if (!uid) return;
+    if (!uid || ocupado) return;
     setError(null);
     setOcupado(true);
     try {
-      await vincularTarjeta(uid, codigo, alias || undefined);
-      onListo();
+      const r = await vincularTarjeta(uid, codigoLimpio, alias || undefined);
+      if (r.resultado === "vinculada") return onListo();
+      setError(r.intentos_restantes > 0
+        ? `Código incorrecto. Revisa el reverso de la tarjeta (0 y O se parecen). Te quedan ${r.intentos_restantes} intentos.`
+        : "Código incorrecto. Agotaste los intentos: espera una hora o acude a un punto de atención.");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -67,13 +75,13 @@ export function Vincular({ onListo }: { onListo: () => void }) {
           <Etiqueta>Paso 2 · Código del reverso</Etiqueta>
           <Texto tono="tinta2" size={14}>Son 6 caracteres impresos atrás de la tarjeta. Prueban que la tienes en la mano.</Texto>
           <TextInput style={[campo, { fontFamily: "monospace", letterSpacing: 4, fontSize: 20 }]} value={codigo}
-            onChangeText={setCodigo} autoCapitalize="characters" maxLength={6} placeholder="A1B2C3" placeholderTextColor={c.tinta3} />
+            onChangeText={setCodigo} autoCapitalize="characters" autoCorrect={false} maxLength={10} placeholder="A1B2C3" placeholderTextColor={c.tinta3} />
           <TextInput style={campo} value={alias} onChangeText={setAlias} placeholder="Nombre (opcional): «la de mi hija»" placeholderTextColor={c.tinta3} />
-          <Boton titulo="Vincular" onPress={confirmar} cargando={ocupado} deshabilitado={codigo.length < 6} />
+          <Boton titulo="Vincular" onPress={confirmar} cargando={ocupado} deshabilitado={codigoLimpio.length < 6} />
         </Tarjeta>
       )}
 
-      {error && <Texto tono="grana">{error}</Texto>}
+      {error && <View accessibilityRole="alert" style={{ backgroundColor: c.granaSuave, borderRadius: 10, padding: 14 }}><Texto tono="grana">{error}</Texto></View>}
     </ScrollView>
   );
 }

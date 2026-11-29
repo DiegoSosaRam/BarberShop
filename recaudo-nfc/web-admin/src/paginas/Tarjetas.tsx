@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useCarga, useDatos } from "../datos";
 import { fecha, haceCuanto, pesos } from "../datos/formato";
+import { normalizarUid, sinAcentos } from "../datos/entrada";
 import type { EstadoTarjeta } from "../datos/tipos";
 import { ChipTarjeta } from "../componentes/Estado";
 import { IcoMas } from "../componentes/Iconos";
@@ -29,11 +30,15 @@ export function Tarjetas() {
 
   const visibles = useMemo(() => (tarjetas ?? []).filter((t) => {
     if (filtro === "sin_titular" ? t.titular : filtro !== "todas" && t.estado !== filtro) return false;
-    const s = q.trim().toLowerCase();
-    return !s || t.uid.toLowerCase().includes(s) || (t.titular ?? "").toLowerCase().includes(s);
+    const s = q.trim();
+    return !s || t.uid.includes(normalizarUid(s)) || sinAcentos(t.titular ?? "").includes(sinAcentos(s));
   }), [tarjetas, q, filtro]);
 
-  async function cambiar(id: string, estado: EstadoTarjeta) {
+  async function cambiar(id: string, estado: EstadoTarjeta, anterior: EstadoTarjeta, uid: string) {
+    // Reactivar una tarjeta reportada perdida es la acción más riesgosa de esta pantalla.
+    if (anterior === "perdida" && !window.confirm(
+      `La tarjeta ${uid} fue reportada como PERDIDA por su titular.\n\n¿Confirmaste con el titular que la recuperó? Si no, quien la encontró podrá usar su saldo.`,
+    )) return;
     await d.cambiarEstadoTarjeta(id, estado);
     recargar();
   }
@@ -76,8 +81,8 @@ export function Tarjetas() {
                     <td className="sec">{haceCuanto(t.ultimo_uso)}</td>
                     <td className="der">
                       {t.estado === "activa"
-                        ? <button className="btn btn-chico btn-peligro" onClick={() => cambiar(t.id, "bloqueada")}>Bloquear</button>
-                        : t.estado !== "baja" && <button className="btn btn-chico" onClick={() => cambiar(t.id, "activa")}>Reactivar</button>}
+                        ? <button className="btn btn-chico btn-peligro" onClick={() => cambiar(t.id, "bloqueada", t.estado, t.uid)}>Bloquear</button>
+                        : t.estado !== "baja" && <button className="btn btn-chico" onClick={() => cambiar(t.id, "activa", t.estado, t.uid)}>Reactivar</button>}
                     </td>
                   </tr>
                 ))}
@@ -98,34 +103,46 @@ function EmitirTarjeta({ onCerrar, onListo }: { onCerrar: () => void; onListo: (
   const [uid, setUid] = useState("");
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const limpio = normalizarUid(uid);
+  const uidValido = /^[0-9A-F]{8,20}$/.test(limpio);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
+    if (enviando) return;
     setError(null);
+    setEnviando(true);
     try {
       await d.emitirTarjeta(uid, codigo);
       onListo();
     } catch (err) {
       setError((err as Error).message);
+      setEnviando(false);
     }
   }
 
   return (
     <Modal titulo="Emitir tarjeta" onCerrar={onCerrar}>
-      <form onSubmit={enviar}>
+      <form onSubmit={enviar} noValidate>
         <label className="campo">UID del chip
-          <input className="mono" value={uid} onChange={(e) => setUid(e.target.value)} placeholder="04:A2:3B:1C:5D:6E:80" required autoFocus />
+          <input className="mono" value={uid} onChange={(e) => setUid(e.target.value)} placeholder="04:A2:3B:1C:5D:6E:80" autoFocus />
         </label>
+        {uid.trim() && (
+          <p className="mono" style={{ fontSize: 13, color: uidValido ? "var(--tinta-2)" : "var(--grana)" }}>
+            {uidValido ? `Se registrará como ${limpio}` : "Solo 0-9 y A-F, de 8 a 20 caracteres (¿una O en lugar de 0?)"}
+          </p>
+        )}
         <label className="campo">Código impreso en el reverso
-          <input className="mono" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="6 caracteres" minLength={6} required />
+          <input className="mono" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="6 caracteres" />
         </label>
         <p className="tenue" style={{ fontSize: 13 }}>
-          El pasajero usará este código para vincular la tarjeta en la app. Solo se guarda su hash.
+          El pasajero usará este código para vincular la tarjeta en la app. Mayúsculas y espacios no importan. Solo se guarda su hash.
         </p>
-        {error && <p style={{ color: "var(--grana)", fontSize: 14 }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "var(--grana)", fontSize: 14 }}>{error}</p>}
         <div className="modal-acciones">
           <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-          <button className="btn btn-primario">Emitir</button>
+          <button className="btn btn-primario" disabled={enviando}>{enviando ? "Emitiendo…" : "Emitir"}</button>
         </div>
       </form>
     </Modal>

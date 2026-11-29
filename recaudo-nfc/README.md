@@ -56,7 +56,7 @@ Las Edge Functions usan `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SPEI_WEBHO
 
 | Pieza | Estado |
 |---|---|
-| Esquema + RLS + funciones de dinero | ✅ Hecho, 11 grupos de pruebas pasando |
+| Esquema + RLS + funciones de dinero | ✅ Hecho: 11 pruebas funcionales + 18 de errores de usuario |
 | Webhook SPEI | ✅ Hecho y con typecheck; el formato de payload es tipo STP, **ajustar al proveedor real** |
 | API de validadores (online + offline) | ✅ Hecho y con typecheck; falta el firmware del equipo |
 | Panel web | ✅ 7 pantallas, claro/oscuro, responsive, modo demo |
@@ -65,4 +65,5 @@ Las Edge Functions usan `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SPEI_WEBHO
 | Contrato con proveedor SPEI | ⏳ Pendiente: decisión de negocio |
 
 Decisiones abiertas y riesgos: **[docs/arquitectura.md](docs/arquitectura.md)**.
+Errores de usuario cubiertos y cómo se prueban: **[docs/errores-de-usuario.md](docs/errores-de-usuario.md)**.
 Sistema de diseño: **[docs/diseno.md](docs/diseno.md)**.

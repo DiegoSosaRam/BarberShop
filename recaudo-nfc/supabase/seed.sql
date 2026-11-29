@@ -22,6 +22,6 @@ insert into validadores (id, serie, unidad_id, api_key_hash, version_firmware) v
 
 -- Tarjetas pre-emitidas (código impreso = últimos 6 del UID en desarrollo).
 insert into tarjetas (uid, codigo_vinculacion_hash, tecnologia) values
-  ('04A23B1C5D6E80', encode(extensions.digest('5D6E80', 'sha256'), 'hex'), 'desfire_ev3'),
-  ('04B77C2A9F1180', encode(extensions.digest('9F1180', 'sha256'), 'hex'), 'desfire_ev3'),
-  ('04C01D3E4A2280', encode(extensions.digest('4A2280', 'sha256'), 'hex'), 'desfire_ev3');
+  ('04A23B1C5D6E80', hash_codigo('5D6E80'), 'desfire_ev3'),
+  ('04B77C2A9F1180', hash_codigo('9F1180'), 'desfire_ev3'),
+  ('04C01D3E4A2280', hash_codigo('4A2280'), 'desfire_ev3');
